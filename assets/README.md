@@ -33,7 +33,7 @@ before these files moved out of `public/`.
 
 `branding/aquarius-editor-icon.icns`, `branding/aquarius-editor-icon.ico`, `branding/icons/*.png`
 and `../public/aquarius-editor-icon.png` are **generated files**. Never edit them by hand —
-change `../../os-image/branding/logo.svg` instead and re-run:
+change the master `branding/aquarius-editor.svg` instead and re-run:
 
 ```bash
 export PATH="/opt/homebrew/opt/node@24/bin:$PATH"

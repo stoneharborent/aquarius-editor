@@ -348,9 +348,10 @@ Existing installs see it on their next check.
 ### The icons
 
 Every icon — the Mac `.icns`, the Windows `.ico`, the Linux PNGs, the browser tab icon — is
-generated from one source: the AquariusOS logo at
-`../os-image/branding/logo.svg`. Never edit an icon file by hand; they get overwritten. To
-regenerate them all after the logo changes:
+generated from one source: the Aquarius Editor mark at
+`assets/branding/aquarius-editor.svg`, a finished 1024×1024 master with its own plate
+already drawn in. Never edit an icon file by hand; they get overwritten. To
+regenerate them all after the mark changes:
 
 ```bash
 export PATH="/opt/homebrew/opt/node@24/bin:$PATH"

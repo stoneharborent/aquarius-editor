@@ -1,8 +1,13 @@
-// Regenerates every Aquarius Editor application icon from the AquariusOS logo.
+// Regenerates every Aquarius Editor application icon from the app's own mark.
 //
-// Source of truth: ../../../os-image/branding/logo.svg (the AquariusOS mark).
-// Colours come from ../../../os-image/branding/tokens.md — `void` #06070C is the
-// icon plate, and nothing here may invent a colour that is not in that file.
+// Source of truth: assets/branding/aquarius-editor.svg — the finished 1024x1024
+// master. It already contains its own rounded-square plate, so this script does
+// no compositing at all: it rasterises the SVG once at 1024px and downscales
+// that one image into every output below.
+//
+// Colours are baked into the master and come from the AquariusOS design tokens
+// (the Midnight dark-mode palette). Nothing here invents a colour, and the plate
+// is not drawn here any more — to change either, edit the SVG.
 //
 // Run it from the repo root:
 //   export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
@@ -24,12 +29,9 @@ import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
-const logoSvg = path.resolve(repoRoot, '../os-image/branding/logo.svg');
+const iconSvg = path.join(here, 'aquarius-editor.svg');
 
-const PLATE = '#06070C';        // token: void
 const MASTER = 1024;            // everything is downscaled from this
-const CORNER_RATIO = 0.2237;    // macOS-style rounded square
-const MARK_RATIO = 0.58;        // the mark fills 58% of the plate (≈80% safe area with the plate's own padding)
 const PNG_SIZES = [16, 32, 48, 64, 128, 256, 512, 1024];
 const ICO_SIZES = [16, 32, 48, 64, 128, 256];
 // macOS wants each size at 1x and 2x inside the .iconset folder.
@@ -41,32 +43,10 @@ const ICNS_ENTRIES = [
   ['icon_512x512.png', 512], ['icon_512x512@2x.png', 1024],
 ];
 
-function plateSvg(size) {
-  const radius = Math.round(size * CORNER_RATIO);
-  return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">`
-    + `<rect width="${size}" height="${size}" rx="${radius}" ry="${radius}" fill="${PLATE}"/>`
-    + '</svg>',
-  );
-}
-
-/** Render the logo, trim its transparent margin, and scale the bare mark to `box` px. */
-async function markPng(box) {
-  const rendered = await sharp(logoSvg, { density: 900 })
-    .resize({ width: MASTER * 2, height: MASTER * 2, fit: 'contain', background: '#00000000' })
-    .png()
-    .toBuffer();
-  return sharp(rendered)
-    .trim({ background: '#00000000', threshold: 0 })
-    .resize({ width: box, height: box, fit: 'inside', background: '#00000000' })
-    .png()
-    .toBuffer();
-}
-
+/** Rasterise the master SVG at full size. The plate is part of the artwork. */
 async function master() {
-  const mark = await markPng(Math.round(MASTER * MARK_RATIO));
-  return sharp(plateSvg(MASTER))
-    .composite([{ input: mark, gravity: 'centre' }])
+  return sharp(iconSvg, { density: 900 })
+    .resize({ width: MASTER, height: MASTER, fit: 'contain', background: '#00000000' })
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
@@ -123,4 +103,4 @@ for (const [name, size] of ICNS_ENTRIES) {
 execFileSync('iconutil', ['-c', 'icns', iconset, '-o', path.join(here, 'aquarius-editor-icon.icns')]);
 rmSync(iconset, { recursive: true, force: true });
 
-console.log('icons rendered from', path.relative(repoRoot, logoSvg));
+console.log('icons rendered from', path.relative(repoRoot, iconSvg));

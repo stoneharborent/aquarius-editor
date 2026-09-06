@@ -131,8 +131,8 @@ export function Icon({ name, size = 16, color = 'currentColor', strokeWidth = 1.
   );
 }
 
-/** Brand logo: the AquariusOS mark on its dark plate. Rendered from
- * ../os-image/branding/logo.svg by assets/branding/render-icons.mjs. */
+/** Brand logo: the Aquarius Editor mark on its dark plate. Rendered from
+ * assets/branding/aquarius-editor.svg by assets/branding/render-icons.mjs. */
 export function BrandMark({ size = 16 }: { size?: number }) {
   return (
     <img src="/aquarius-editor-icon.png" alt="" aria-hidden width={size} height={size} style={{ display: 'block' }} />
