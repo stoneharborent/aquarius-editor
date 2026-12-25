@@ -220,6 +220,21 @@ assert.equal(
   'Linux arm64 packages must retain the arm64 ONNX Runtime binary',
 );
 
+const nestedOnnx = '!node_modules/@huggingface/transformers/node_modules/onnxruntime-node/bin/napi-v3';
+assert.equal(
+  linuxArm64.files?.includes(`${nestedOnnx}/linux/x64/**`),
+  true,
+  'Linux arm64 packages must exclude the x64 files of the nested ONNX Runtime',
+);
+for (const kept of [
+  `${nestedOnnx}/linux/arm64/**`,
+  '!node_modules/@remotion/compositor-linux-arm64-gnu/**',
+  '!node_modules/@node-llama-cpp/linux-arm64/**',
+  '!node_modules/sqlite-vec-linux-arm64/**',
+]) {
+  assert.equal(linuxArm64.files?.includes(kept), false, `Linux arm64 packages must not apply ${kept}`);
+}
+
 const windows = await configFor('win32-x64');
 assert.equal(windows.win?.icon, 'assets/branding/aquarius-editor-icon.ico');
 // Windows stays on the plain, offline NSIS installer.
@@ -367,7 +382,7 @@ assert.match(
 // The AquariusOS overlay downloads release assets by name rather than through
 // electron-updater, so its URLs must follow the same artifactName and the same repository
 // the packaging config publishes to. Drift here would 404 every OS-managed update.
-const overlayAssets = overlayReleaseAssets('0.4.1');
+const overlayAssets = overlayReleaseAssets('0.4.1', 'x64');
 assert.equal(overlayAssets.assetName, 'AquariusEditor-0.4.1-x86_64.AppImage');
 assert.equal(
   overlayAssets.assetName,
@@ -446,7 +461,7 @@ assert.equal(
   true,
   'the overlay verifies against the checksum manifest the release workflow generates',
 );
-for (const channel of ['latest-arm64-mac.yml', 'latest-x64-mac.yml', 'latest-x64.yml', 'latest-x64-linux.yml']) {
+for (const channel of ['latest-arm64-mac.yml', 'latest-x64-mac.yml', 'latest-x64.yml', 'latest-x64-linux.yml', 'latest-arm64-linux-arm64.yml']) {
   assert.ok(
     workflow.includes(`release/${channel}`) && workflow.includes(`release-files/${channel}`),
     `${channel} must be both uploaded from the packaging job and required by the release gate`,

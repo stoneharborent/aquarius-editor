@@ -92,6 +92,8 @@ MODEL-OPT-PLAN.md
 # Builds the shipped assets/luts/*.cube conversion LUTs; src/gl/fx/conversion-luts.verify.ts
 # re-runs it and diffs, so it has to travel with the repo.
 !/scripts/generate-conversion-luts.mjs
+# The desktop workflow runs this on the Linux ARM build.
+!/scripts/check-page-size.py
 
 # Local marketing assets and drafts
 /marketing/

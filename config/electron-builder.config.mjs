@@ -25,7 +25,7 @@ const COMPOSITORS = [
 const ONNX_RUNTIME_TARGETS = [
   'darwin/arm64', 'darwin/x64', 'win32/arm64', 'win32/x64', 'linux/arm64', 'linux/x64',
 ];
-const TARGET_COMPOSITOR = { 'darwin-arm64': 'darwin-arm64', 'darwin-x64': 'darwin-x64', 'win32-x64': 'win32-x64-msvc', 'linux-x64': 'linux-x64-gnu' };
+const TARGET_COMPOSITOR = { 'darwin-arm64': 'darwin-arm64', 'darwin-x64': 'darwin-x64', 'win32-x64': 'win32-x64-msvc', 'linux-x64': 'linux-x64-gnu', 'linux-arm64': 'linux-arm64-gnu' };
 const target = process.env.CC_EB_TARGET ?? `${process.platform}-${process.arch}`;
 const keep = TARGET_COMPOSITOR[target] ?? target;
 const nativeInferenceSupported = target.startsWith('darwin-')
@@ -68,7 +68,11 @@ const llamaFilters = LLAMA_PACKAGES
 const onnxRuntimeFilters = keepOnnxRuntime
   ? ONNX_RUNTIME_TARGETS
       .filter((runtimeTarget) => runtimeTarget !== keepOnnxRuntime)
-      .map((runtimeTarget) => `!node_modules/onnxruntime-node/bin/napi-v6/${runtimeTarget}/**`)
+      .flatMap((runtimeTarget) => [
+        `!node_modules/onnxruntime-node/bin/napi-v6/${runtimeTarget}/**`,
+        // @huggingface/transformers brings an older copy of its own.
+        `!node_modules/@huggingface/transformers/node_modules/onnxruntime-node/bin/napi-v3/${runtimeTarget}/**`,
+      ])
   : ['!node_modules/onnxruntime-node/**'];
 // sqlite-vec publishes separate extension packages whose suffixes do not all
 // match Node's process.platform names. Keep only the package for this artifact.

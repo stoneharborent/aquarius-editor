@@ -67,7 +67,8 @@ for (const hostile of ['../../etc', '0.4.1/../../etc', '', 'latest', '0.4']) {
     `${hostile || '(empty)'} must never become a directory name`,
   );
 }
-assert.equal(overlayAppImageAssetName('v0.4.1'), 'AquariusEditor-0.4.1-x86_64.AppImage');
+assert.equal(overlayAppImageAssetName('v0.4.1', 'x64'), 'AquariusEditor-0.4.1-x86_64.AppImage');
+assert.equal(overlayAppImageAssetName('v0.4.1', 'arm64'), 'AquariusEditor-0.4.1-arm64.AppImage');
 assert.match(overlayReleaseAssets('0.4.1').appImageUrl, /\/releases\/download\/v0\.4\.1\//);
 
 // --- checksum manifest parsing --------------------------------------------------------------

@@ -2,8 +2,9 @@
 //   1. chrome-headless-shell for rendering/export into desktop-dist/chrome-headless-shell.
 //      config/electron-builder.config.mjs always reads extraResources from this staging directory.
 //   2. @remotion/compositor-<target>. npm installs only the host package, so cross-builds add it manually.
-// Usage: npx tsx desktop/prepare-target.mts darwin-arm64|darwin-x64|win32-x64|linux-x64
+// Usage: npx tsx desktop/prepare-target.mts darwin-arm64|darwin-x64|win32-x64|linux-x64|linux-arm64
 // Chrome comes from the Chrome for Testing CDN used by @remotion/renderer at the same version.
+// linux-arm64 is the exception: that CDN has no such build, so it uses Remotion's own download.
 // The compositor uses npm pack and respects .npmrc registry settings. Both downloads are cached.
 import { execFileSync } from 'node:child_process';
 import { createWriteStream, existsSync } from 'node:fs';
@@ -32,9 +33,10 @@ const TARGETS: Record<string, Target> = {
   'darwin-arm64': { cft: 'mac-arm64', compositor: '@remotion/compositor-darwin-arm64', bin: 'chrome-headless-shell' },
   'darwin-x64': { cft: 'mac-x64', compositor: '@remotion/compositor-darwin-x64', bin: 'chrome-headless-shell' },
   'win32-x64': { cft: 'win64', compositor: '@remotion/compositor-win32-x64-msvc', bin: 'chrome-headless-shell.exe' },
-  // Chrome for Testing ships linux64 only, so desktop Linux supports x64 only.
   // AppImage targets glibc distributions, so use the -gnu compositor variant.
   'linux-x64': { cft: 'linux64', compositor: '@remotion/compositor-linux-x64-gnu', bin: 'chrome-headless-shell' },
+  // AquariusOS on Apple Silicon Macs. Remotion publishes this browser itself and names it headless_shell.
+  'linux-arm64': { cft: 'linux-arm64', compositor: '@remotion/compositor-linux-arm64-gnu', bin: 'headless_shell' },
 };
 
 async function chromeVersion(): Promise<string> {
@@ -55,6 +57,9 @@ async function ensureChrome(t: Target): Promise<string> {
   const dir = join(CACHE, t.cft);
   const marker = join(dir, `chrome-headless-shell-${t.cft}`, t.bin);
   if (existsSync(marker)) return dir;
+  if (t.cft === 'linux-arm64') {
+    throw new Error('the linux-arm64 browser is missing: run ensureBrowser() from @remotion/renderer on an ARM Linux machine first');
+  }
   const ver = await chromeVersion();
   const zip = join(ROOT, 'desktop-dist', `chs-${t.cft}-${ver}.zip`);
   if (!existsSync(zip)) {
