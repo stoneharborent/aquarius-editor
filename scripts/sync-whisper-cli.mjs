@@ -55,7 +55,8 @@ async function extractArchive(archive, outDir) {
   const { promisify } = await import('node:util');
   const run = promisify(execFile);
   if (archive.endsWith('.zip')) {
-    await run('unzip', ['-q', archive, '-d', outDir]);
+    // The .zip builds are Windows ones. Windows' own tar opens them; unzip is not always installed there.
+    await run(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', archive, '-C', outDir]);
   } else {
     await run('tar', ['-xzf', archive, '-C', outDir]);
   }
