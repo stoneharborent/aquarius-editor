@@ -8,13 +8,15 @@ import { cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ensureWindowsRemotionBinaries } from './remotion-binaries.ts';
 
+const BROWSER_NAMES = ['chrome-headless-shell', 'chrome-headless-shell.exe', 'headless_shell']; // the last is Linux ARM's
+
 /** Find the chrome-headless-shell executable file in the distribution directory (the level varies with the platform, small-scale recursion). */
 export function findBundledBrowser(root: string, depth = 4): string | null {
   if (depth < 0 || !existsSync(root)) return null;
   for (const name of readdirSync(root)) {
     const p = join(root, name);
     const st = statSync(p);
-    if (st.isFile() && (name === 'chrome-headless-shell' || name === 'chrome-headless-shell.exe')) return p;
+    if (st.isFile() && BROWSER_NAMES.includes(name)) return p;
     if (st.isDirectory()) {
       const hit = findBundledBrowser(p, depth - 1);
       if (hit) return hit;

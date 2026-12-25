@@ -82,6 +82,14 @@ jobs:
               release/*.AppImage
               release/latest-x64-linux.yml
               release/*.blockmap
+          # AquariusOS on Apple Silicon Macs.
+          - name: Linux-arm64
+            os: ubuntu-24.04-arm
+            script: desktop:dist:linux-arm64
+            artifact: |
+              release/*.AppImage
+              release/latest-arm64-linux-arm64.yml
+              release/*.blockmap
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -295,6 +303,19 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
           xvfb-run --auto-servernum "${appimages[0]}" --appimage-extract-and-run
 
+      # Linux on Apple Silicon hands out memory in 16 KB pages. GitHub's ARM machines use
+      # 4 KB ones, so the smoke test above cannot notice a file that only fits those.
+      - name: Check the ARM app fits a Mac's memory pages
+        if: matrix.name == 'Linux-arm64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          appimage="$(echo "$PWD"/release/*.AppImage)"
+          mkdir "$RUNNER_TEMP/page-check"
+          cd "$RUNNER_TEMP/page-check"
+          "$appimage" --appimage-extract > /dev/null
+          python3 "$GITHUB_WORKSPACE/scripts/check-page-size.py" squashfs-root
+
       - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.name }}
@@ -324,18 +345,19 @@ jobs:
         run: |
           set -euo pipefail
           EXPECTED_VERSION="${GITHUB_REF_NAME#v}"
-          test "$(find release-files -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.AppImage' \) | wc -l | tr -d ' ')" = 4
+          test "$(find release-files -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.AppImage' \) | wc -l | tr -d ' ')" = 5
           test "$(find release-files -type f -name '*.zip' | wc -l | tr -d ' ')" = 2
           test -f "release-files/AquariusEditor-${EXPECTED_VERSION}-arm64.dmg"
           test -f "release-files/AquariusEditor-${EXPECTED_VERSION}-x64.dmg"
           # electron-updater reads these: one latest-*.yml per publish channel plus the
           # blockmaps that make differential downloads possible. Without them a shipped
           # build can see a release but never install it. See config/electron-builder.config.mjs.
-          test "$(find release-files -type f -name '*.yml' | wc -l | tr -d ' ')" = 4
+          test "$(find release-files -type f -name '*.yml' | wc -l | tr -d ' ')" = 5
           test -f release-files/latest-arm64-mac.yml
           test -f release-files/latest-x64-mac.yml
           test -f release-files/latest-x64.yml
           test -f release-files/latest-x64-linux.yml
+          test -f release-files/latest-arm64-linux-arm64.yml
           test -f "release-files/AquariusEditor-${EXPECTED_VERSION}-arm64.zip.blockmap"
           test -f "release-files/AquariusEditor-${EXPECTED_VERSION}-x64.zip.blockmap"
           test -f "release-files/AquariusEditor-${EXPECTED_VERSION}-x64.exe.blockmap"
