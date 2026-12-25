@@ -220,7 +220,14 @@ assert.equal(
   'Linux arm64 packages must retain the arm64 ONNX Runtime binary',
 );
 
+const nestedOnnx = '!node_modules/@huggingface/transformers/node_modules/onnxruntime-node/bin/napi-v3';
+assert.equal(
+  linuxArm64.files?.includes(`${nestedOnnx}/linux/x64/**`),
+  true,
+  'Linux arm64 packages must exclude the x64 files of the nested ONNX Runtime',
+);
 for (const kept of [
+  `${nestedOnnx}/linux/arm64/**`,
   '!node_modules/@remotion/compositor-linux-arm64-gnu/**',
   '!node_modules/@node-llama-cpp/linux-arm64/**',
   '!node_modules/sqlite-vec-linux-arm64/**',

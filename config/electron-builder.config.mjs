@@ -68,7 +68,11 @@ const llamaFilters = LLAMA_PACKAGES
 const onnxRuntimeFilters = keepOnnxRuntime
   ? ONNX_RUNTIME_TARGETS
       .filter((runtimeTarget) => runtimeTarget !== keepOnnxRuntime)
-      .map((runtimeTarget) => `!node_modules/onnxruntime-node/bin/napi-v6/${runtimeTarget}/**`)
+      .flatMap((runtimeTarget) => [
+        `!node_modules/onnxruntime-node/bin/napi-v6/${runtimeTarget}/**`,
+        // @huggingface/transformers brings an older copy of its own.
+        `!node_modules/@huggingface/transformers/node_modules/onnxruntime-node/bin/napi-v3/${runtimeTarget}/**`,
+      ])
   : ['!node_modules/onnxruntime-node/**'];
 // sqlite-vec publishes separate extension packages whose suffixes do not all
 // match Node's process.platform names. Keep only the package for this artifact.
